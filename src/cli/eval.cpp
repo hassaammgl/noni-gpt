@@ -1,4 +1,4 @@
-// grad eval: score a checkpoint on the held-out split and on an
+// noni eval: score a checkpoint on the held-out split and on an
 // equal-sized random sample of training windows, both in non-overlapping
 // windows. The trainer's in-loop validation reads only a fixed subset of
 // the split, which is fine for tracking a run but not for reporting one;
@@ -45,7 +45,7 @@ namespace {
 void evaluate(const std::string& checkpoint_path, const std::string& corpus_path,
               std::optional<int> requested_vocab, std::optional<TokenizerKind> requested_tokenizer,
               int seq_length, int max_batches) {
-    std::cout << "\ngrad.cpp Evaluation\n" << std::endl;
+    std::cout << "\nnoni Evaluation\n" << std::endl;
 
     GPTModel model = load_checkpoint(checkpoint_path, requested_vocab);
     const int vocab_size = model.getVocabSize();
@@ -55,7 +55,7 @@ void evaluate(const std::string& checkpoint_path, const std::string& corpus_path
     const std::string train_bin = token_bin_path(corpus_path, vocab_size, "train", kind);
     const std::string val_bin = token_bin_path(corpus_path, vocab_size, "val", kind);
     if (!tokenfile::exists(train_bin) || !tokenfile::exists(val_bin)) {
-        throw std::runtime_error("eval needs pre-tokenized files; run: ./build/grad prepare "
+        throw std::runtime_error("eval needs pre-tokenized files; run: ./build/noni prepare "
                                  + corpus_path + " " + std::to_string(vocab_size) + " --tokenizer "
                                  + tokenizer_kind_flag(kind));
     }

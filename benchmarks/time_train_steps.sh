@@ -1,17 +1,17 @@
 #!/bin/bash
-# Times real training steps of a preset: starts `grad train`, waits until
+# Times real training steps of a preset: starts `noni train`, waits until
 # <steps> optimizer steps are in the metrics CSV, stops it with SIGINT (which
 # saves resume state, so run it in a scratch directory), and reports the
 # median step time over steps >= 5 (the first few include warmup effects).
-# `grad bench` covers the 22M config; this covers the larger presets, whose
+# `noni bench` covers the 22M config; this covers the larger presets, whose
 # step time is dominated by the same code path a full run uses.
 #
-# Usage: benchmarks/time_train_steps.sh <grad-binary> <corpus.txt> <preset> [steps] [train flags...]
+# Usage: benchmarks/time_train_steps.sh <noni-binary> <corpus.txt> <preset> [steps] [train flags...]
 #   e.g. (in a scratch dir with data/ linked)
-#        benchmarks/time_train_steps.sh ~/grad.cpp/build/grad data/tinystories.txt medium 35
-#        benchmarks/time_train_steps.sh ~/grad.cpp/build/grad data/tinystories.txt medium 35 --device metal
+#        benchmarks/time_train_steps.sh ~/noni-gpt/build/noni data/tinystories.txt medium 35
+#        benchmarks/time_train_steps.sh ~/noni-gpt/build/noni data/tinystories.txt medium 35 --device metal
 set -uo pipefail
-BIN="${1:?usage: time_train_steps.sh <grad> <corpus> <preset> [steps]}"
+BIN="${1:?usage: time_train_steps.sh <noni> <corpus> <preset> [steps]}"
 CORPUS="${2:?corpus}"; PRESET="${3:?preset}"; STEPS="${4:-35}"
 
 # Only a metrics CSV written by this run counts: a stale one from an

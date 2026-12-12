@@ -1,8 +1,8 @@
 #pragma once
 
-// Named model/training configurations for `grad train` and `grad train-fast`.
+// Named model/training configurations for `noni train` and `noni train-fast`.
 // benchmarks/pytorch_baseline.py mirrors the model fields of this table;
-// CI runs benchmarks/check_presets.py against `grad presets --json` so the
+// CI runs benchmarks/check_presets.py against `noni presets --json` so the
 // two cannot drift apart silently.
 
 #include "grad/transformer/gpt_model.h"
@@ -14,12 +14,12 @@ namespace grad::cli {
 
 struct Preset {
     std::string_view name;
-    std::string_view purpose;  // one line for `grad presets`
+    std::string_view purpose;  // one line for `noni presets`
 
     // Model
     // The default encoding's vocabulary (cl100k_base). The runtime
     // overrides this from --tokenizer; it is the fallback and what
-    // `grad presets` reports.
+    // `noni presets` reports.
     int vocab_size;
     int d_model;
     int num_layers;

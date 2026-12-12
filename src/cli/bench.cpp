@@ -1,4 +1,4 @@
-// grad bench: repeatable training and generation throughput. Model
+// noni bench: repeatable training and generation throughput. Model
 // construction and tokenization stay outside the timed region; each
 // reported number is the median of repeated trials, and --json writes a
 // machine-readable record with build provenance (schema_version 1).
@@ -127,7 +127,7 @@ void write_benchmark_json(const BenchmarkOptions& options,
     out << "{\n"
         << "  \"schema_version\": 1,\n"
         << "  \"timestamp_utc\": \"" << benchmark_timestamp() << "\",\n"
-        << "  \"engine\": \"grad.cpp\",\n"
+        << "  \"engine\": \"noni\",\n"
         << "  \"version\": \"" << GRAD_VERSION << "\",\n"
         << "  \"git_sha\": \"" << GRAD_GIT_SHA << "\",\n"
         << "  \"build_type\": \"" << GRAD_BUILD_TYPE << "\",\n"
@@ -167,7 +167,7 @@ void write_benchmark_json(const BenchmarkOptions& options,
 }
 
 void benchmark(const BenchmarkOptions& options) {
-    std::cout << "\ngrad.cpp Benchmark\n" << std::endl;
+    std::cout << "\nnoni Benchmark\n" << std::endl;
 
     const int vocab_size = kConfig.vocab_size;
     const std::string text = read_text_file(kDefaultCorpus);
@@ -214,8 +214,8 @@ void benchmark(const BenchmarkOptions& options) {
 
     std::cout << "Protocol: " << options.warmup << " warmup, " << options.trials << " trials x "
               << options.steps << " steps\n"
-              << "Build: grad.cpp " << GRAD_VERSION << " (" << GRAD_GIT_SHA << "), "
-              << GRAD_BUILD_TYPE << ", " << GRAD_COMPILER << std::endl;
+              << "Build: noni " << GRAD_VERSION << " (" << GRAD_GIT_SHA << "), " << GRAD_BUILD_TYPE
+              << ", " << GRAD_COMPILER << std::endl;
 
     for (int i = 0; i < options.warmup; i++) run_step();
     if (metal) metal::synchronize();

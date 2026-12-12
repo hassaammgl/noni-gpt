@@ -1,6 +1,4 @@
-# grad.cpp
-
-[![CI](https://github.com/liamford1/grad.cpp/actions/workflows/ci.yml/badge.svg)](https://github.com/liamford1/grad.cpp/actions/workflows/ci.yml)
+# noni-gpt
 
 A from-scratch autograd engine and the GPT-style language models it trains, implemented in C++20: tensors, reverse-mode automatic differentiation with hand-derived backward passes, multi-head attention, AdamW, and a byte-level BPE tokenizer, with no ML frameworks. The only external dependency is a BLAS library (Apple Accelerate on macOS, OpenBLAS on Linux) for fast matrix multiplication.
 
@@ -8,7 +6,7 @@ The largest model trained with it so far is a **70M-parameter GPT trained from s
 
 > **Once upon a time, there was a little dragon who** wanted to meet someone else. He flew around and saw an old lady. She smiled at the dragon, and said, "Hello! My name is Frank." The big queen thought this sounded like fun, so she asked Frank if he would join her for some fun. Then, they became best friends. They went on adventures together, learning to be as friendly with one another.
 
-Every gradient that trained it was derived and implemented by hand. A second 70M run with the Llama-style block, on the same budget, [beat it by 0.046 nats](docs/runs/2026-09-tinystories-modern-ab/README.md) (held-out loss 1.647); its weights are the [`tinystories-70m-llama` release](https://github.com/liamford1/grad.cpp/releases/tag/tinystories-70m-llama). A third run, the same Llama block on the lossless tokenizer v2 and trained on the Apple GPU in [12 hours instead of 35](docs/runs/2026-09-tinystories-v2-metal/README.md), writes stories with real paragraph breaks; its weights are the [`tinystories-70m-llama-v2` release](https://github.com/liamford1/grad.cpp/releases/tag/tinystories-70m-llama-v2). The [run report](docs/runs/2026-09-tinystories-70m/README.md) has the full configuration, loss curves, a checkpoint evaluation, more samples, and an audit finding: the trainer's in-loop validation read 0.25 nats optimistic, and that has since been fixed. The weights are published as a [GitHub Release](https://github.com/liamford1/grad.cpp/releases/tag/tinystories-70m); after building, two downloads and `./build/grad chat grad-tinystories-70m.bin data/tinystories.txt` let you talk to it.
+Every gradient that trained it was derived and implemented by hand. A second 70M run with the Llama-style block, on the same budget, [beat it by 0.046 nats](docs/runs/2026-09-tinystories-modern-ab/README.md) (held-out loss 1.647); its weights are the [`tinystories-70m-llama` release](https://github.com/liamford1/grad.cpp/releases/tag/tinystories-70m-llama). A third run, the same Llama block on the lossless tokenizer v2 and trained on the Apple GPU in [12 hours instead of 35](docs/runs/2026-09-tinystories-v2-metal/README.md), writes stories with real paragraph breaks; its weights are the [`tinystories-70m-llama-v2` release](https://github.com/liamford1/grad.cpp/releases/tag/tinystories-70m-llama-v2). The [run report](docs/runs/2026-09-tinystories-70m/README.md) has the full configuration, loss curves, a checkpoint evaluation, more samples, and an audit finding: the trainer's in-loop validation read 0.25 nats optimistic, and that has since been fixed. The weights are published as a [GitHub Release](https://github.com/liamford1/grad.cpp/releases/tag/tinystories-70m); after building, two downloads and `./build/noni chat grad-tinystories-70m.bin data/tinystories.txt` let you talk to it.
 
 ![70M TinyStories training run](docs/runs/2026-09-tinystories-70m/loss.svg)
 
@@ -19,8 +17,8 @@ Every gradient that trained it was derived and implemented by hand. A second 70M
 - **Transformer components**: multi-head self-attention with causal masking, pre-LayerNorm residual blocks, GELU feed-forward, learned positional embeddings, and weight tying between the token embedding and the output projection
 - **Tokenizers**: OpenAI's official tiktoken encodings — `cl100k_base` (GPT-4, 100,277 ids) and `o200k_base` (GPT-4o, 200,019 ids) — loaded from the `.tiktoken` vocabularies and byte-for-byte compatible with tiktoken, special tokens and all; checkpoints record which encoding they belong to. The original v1/v2 tokenizers were removed: this build does not train a tokenizer from the corpus.
 - **Training stack**: AdamW (decoupled weight decay, matrices only) with linear warmup + cosine LR decay, gradient accumulation, gradient clipping, seeded dropout (each mask is a pure function of seed, stream and position, so it does not depend on thread scheduling), a memory-mapped data pipeline for multi-GB corpora, resumable validated checkpoints written atomically, per-step metrics, and held-out validation during training
-- **Text generation and evaluation**: KV-cached incremental decoding (`inference.h`), greedy or sampled with temperature, top-k, top-p, and a repetition penalty; `grad eval` scores a checkpoint on sampled or full held-out data
-- **Tooling**: a live terminal training dashboard (`grad watch`), a self-resuming training supervisor, a benchmark harness with repeated trials and JSON provenance, and a PyTorch baseline for head-to-head comparisons
+- **Text generation and evaluation**: KV-cached incremental decoding (`inference.h`), greedy or sampled with temperature, top-k, top-p, and a repetition penalty; `noni eval` scores a checkpoint on sampled or full held-out data
+- **Tooling**: a live terminal training dashboard (`noni watch`), a self-resuming training supervisor, a benchmark harness with repeated trials and JSON provenance, and a PyTorch baseline for head-to-head comparisons
 
 About 9,900 lines of implementation and 2,800 lines of tests.
 
@@ -58,46 +56,46 @@ Common commands:
 
 ```bash
 # Quick end-to-end smoke test: trains a tiny model for 50 steps (~1 min)
-./build/grad train-fast
+./build/noni train-fast
 
 # Or use the interactive menu: pick options, it runs the commands for you
-./grad.sh
+./noni.sh
 
 # One command: prepare, train, then sample (the old train_and_run.sh pipeline)
-./build/grad all                                    # fast; cl100k (GPT-4) by default
-./build/grad all data/tinystories.txt medium --tokenizer o200k
-./build/grad all --resume                           # continue from the latest save
-./build/grad all --fresh --preset small             # ignore saved state, start over
-./build/grad all --chat                             # open the REPL after sampling
+./build/noni all                                    # fast; cl100k (GPT-4) by default
+./build/noni all data/tinystories.txt medium --tokenizer o200k
+./build/noni all --resume                           # continue from the latest save
+./build/noni all --fresh --preset small             # ignore saved state, start over
+./build/noni all --chat                             # open the REPL after sampling
 
 # Full training run on Tiny Shakespeare (produces runs/shakespeare_cl100k_final.bin)
-./build/grad train
+./build/noni train
 
 # Sample from a trained checkpoint (vocab is read from the checkpoint)
-./build/grad generate runs/shakespeare_cl100k_final.bin "ROMEO:"
-./build/grad generate runs/shakespeare_cl100k_final.bin "ROMEO:" --temperature 0.6 --top-k 40 --max-tokens 300
+./build/noni generate runs/shakespeare_cl100k_final.bin "ROMEO:"
+./build/noni generate runs/shakespeare_cl100k_final.bin "ROMEO:" --temperature 0.6 --top-k 40 --max-tokens 300
 
 # Score a checkpoint on 500 sampled batches of held-out and training windows
-./build/grad eval runs/tinystories_cl100k_best.bin data/tinystories.txt 256 500
-./build/grad eval runs/tinystories_cl100k_best.bin data/tinystories.txt --batches 500   # same, by name
+./build/noni eval runs/tinystories_cl100k_best.bin data/tinystories.txt 256 500
+./build/noni eval runs/tinystories_cl100k_best.bin data/tinystories.txt --batches 500   # same, by name
 
 # Interactive REPL: type a prompt, watch it stream a continuation
-./build/grad chat runs/shakespeare_cl100k_final.bin
+./build/noni chat runs/shakespeare_cl100k_final.bin
 
 # Reproduce the benchmark with repeated trials and a machine-readable record
-./build/grad bench --steps 20 --trials 5 --json grad-benchmark.json
+./build/noni bench --steps 20 --trials 5 --json grad-benchmark.json
 
 # Pre-tokenize a corpus for fast, memory-mapped training (see below)
-./build/grad prepare my_corpus.txt --tokenizer cl100k   # GPT-4 vocabulary
-./build/grad prepare my_corpus.txt --tokenizer o200k    # GPT-4o vocabulary
+./build/noni prepare my_corpus.txt --tokenizer cl100k   # GPT-4 vocabulary
+./build/noni prepare my_corpus.txt --tokenizer o200k    # GPT-4o vocabulary
 
 # List the model/training presets (--json for tools)
-./build/grad presets
+./build/noni presets
 ```
 
 Generated artifacts — tokenizer caches, `.bin` token files, checkpoints, metrics and resume state — go under `runs/`, which is created on demand; set `GRAD_OUT_DIR=/some/path` to put them elsewhere. Each corpus gets the same stem, so `data/shakespeare.txt` produces `runs/shakespeare.cl100k.100277.{train,val}.bin`, `runs/shakespeare_cl100k_final.bin`, and so on. `generate`, `chat` and `eval` take a checkpoint path, so files moved elsewhere still load.
 
-`./build/grad --help` lists the commands, and `./build/grad <command> --help` shows a command's arguments, options, and defaults. Optional arguments can also be given by name (`--corpus`, `--seq`, ...), so a later one can be set without spelling out those before it. `generate` and `chat` take the decoding settings as flags: `--temperature`, `--top-k`, `--top-p`, `--repetition-penalty`, `--max-tokens`, and `--greedy`. Every command that tokenizes takes `--tokenizer cl100k|o200k` (see [Tokenizers](#tokenizers)).
+`./build/noni --help` lists the commands, and `./build/noni <command> --help` shows a command's arguments, options, and defaults. Optional arguments can also be given by name (`--corpus`, `--seq`, ...), so a later one can be set without spelling out those before it. `generate` and `chat` take the decoding settings as flags: `--temperature`, `--top-k`, `--top-p`, `--repetition-penalty`, `--max-tokens`, and `--greedy`. Every command that tokenizes takes `--tokenizer cl100k|o200k` (see [Tokenizers](#tokenizers)).
 
 The first `prepare` loads the official vocabulary and caches it (`runs/shakespeare.cl100k.tok`); later runs reuse it. Checkpoints are plain binary dumps of the weights plus hyperparameters and the tokenizer's fingerprint, so `generate` can reconstruct the model from the file alone and pick the matching encoding. Fetch the vocabularies once with `tools/fetch_tiktoken_vocab.sh`.
 
@@ -144,7 +142,7 @@ GRAD_PRESET=medium GRAD_STEPS=12000 docker compose up -d
 
 With `GRAD_CORPUS=auto`, drop as many `.txt` files as you want into `data/` and restart the container; they are all used. (A subdirectory works too: `GRAD_CORPUS=my_corpora`.) Sets that differ from the current run get their own `corpus-<hash>` prefix, so old checkpoints are left alone.
 
-`GRAD_EXTRA_ARGS` passes any other `grad all` flags (`--seed 7`, `--device cpu`, ...), and `GRAD_IGNORE_DONE=1` retrains even when a final checkpoint already exists. `GRAD_UID`/`GRAD_GID` select the runtime user (default 1000:1000). Fetch non-Shakespeare corpora before starting; `tools/fetch_tiktoken_vocab.sh` runs inside the container on first start and is a no-op afterwards. The restart policy needs the Docker daemon enabled at boot (`systemctl enable --now docker` on most Linux distributions).
+`GRAD_EXTRA_ARGS` passes any other `noni all` flags (`--seed 7`, `--device cpu`, ...), and `GRAD_IGNORE_DONE=1` retrains even when a final checkpoint already exists. `GRAD_UID`/`GRAD_GID` select the runtime user (default 1000:1000). Fetch non-Shakespeare corpora before starting; `tools/fetch_tiktoken_vocab.sh` runs inside the container on first start and is a no-op afterwards. The restart policy needs the Docker daemon enabled at boot (`systemctl enable --now docker` on most Linux distributions).
 
 ## Training on your own corpus
 
@@ -152,14 +150,14 @@ Any plain-text file works. Fetch the vocabularies once, then pre-tokenize:
 
 ```bash
 tools/fetch_tiktoken_vocab.sh
-./build/grad prepare my_corpus.txt --tokenizer cl100k   # runs/my_corpus.cl100k.tok and
+./build/noni prepare my_corpus.txt --tokenizer cl100k   # runs/my_corpus.cl100k.tok and
                                                         # runs/my_corpus.cl100k.100277.{train,val}.bin
-./build/grad train my_corpus.txt --tokenizer cl100k     # memory-maps the .bin files
+./build/noni train my_corpus.txt --tokenizer cl100k     # memory-maps the .bin files
 ```
 
 `prepare` loads the fixed OpenAI vocabulary (nothing is trained from the corpus) and writes the encoded tokens as binary files (TOK2/uint32 ids, because 100k+ does not fit in 16 bits; 95/5 train/val split). Training memory-maps them, so the corpus is never re-encoded and usable corpus size is bounded by disk, not RAM: the kernel pages in only the windows each batch actually touches. Without the `.bin` files, `train` falls back to encoding the corpus in memory.
 
-Three model presets are built in (`./build/grad presets` prints every field, including the `fast` smoke-test presets):
+Three model presets are built in (`./build/noni presets` prints every field, including the `fast` smoke-test presets):
 
 | preset | params (cl100k) | config | intended for |
 |---|---|---|---|
@@ -183,8 +181,8 @@ The parameter counts include the token embedding, which is tied to the output pr
 Override the preset's step count with `--steps N` on `train`, `train-fast`, or `all`. This is the usual knob for a new corpus: start with the preset, then set steps from the token budget you want (`steps = target_tokens / tokens_per_step`). For example, 100M tokens with `medium` is about 12,200 steps:
 
 ```bash
-./build/grad prepare my_corpus.txt --tokenizer cl100k
-./build/grad all my_corpus.txt medium --tokenizer cl100k --steps 12200 --save-every 100
+./build/noni prepare my_corpus.txt --tokenizer cl100k
+./build/noni all my_corpus.txt medium --tokenizer cl100k --steps 12200 --save-every 100
 ```
 
 `prepare` reads the corpus once and holds the encoded ids in memory, so leave roughly `text size + 4 bytes/token` of RAM free on a first preparation; training itself memory-maps the `.bin` files afterwards.
@@ -194,9 +192,9 @@ Override the preset's step count with `--steps N` on `train`, `train-fast`, or `
 ```bash
 curl -L -o data/tinystories.txt \
   "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStories-train.txt"
-./build/grad prepare data/tinystories.txt --tokenizer cl100k
-./build/grad train data/tinystories.txt medium --tokenizer cl100k  # runs/tinystories_cl100k_final.bin
-./build/grad chat runs/tinystories_cl100k_final.bin data/tinystories.txt
+./build/noni prepare data/tinystories.txt --tokenizer cl100k
+./build/noni train data/tinystories.txt medium --tokenizer cl100k  # runs/tinystories_cl100k_final.bin
+./build/noni chat runs/tinystories_cl100k_final.bin data/tinystories.txt
 ```
 
 That trains with OpenAI's GPT-4 encoding. The 70M runs above used the removed v1/v2 tokenizers; their published checkpoints need the earlier tokenizer code to load.
@@ -207,8 +205,8 @@ Only the two OpenAI tiktoken encodings ship with this build. `Tiktoken` loads th
 
 ```bash
 tools/fetch_tiktoken_vocab.sh                 # writes data/tiktoken/*.tiktoken
-./build/grad prepare data/tinystories.txt --tokenizer cl100k
-./build/grad train data/tinystories.txt medium --tokenizer cl100k
+./build/noni prepare data/tinystories.txt --tokenizer cl100k
+./build/noni train data/tinystories.txt medium --tokenizer cl100k
 ```
 
 The first prepare copies the loaded vocabulary into `<corpus>.cl100k.tok`, so later runs do not need the official file. Because these vocabularies exceed 16 bits, their token files use the `TOK2` format with 32-bit ids.
@@ -220,19 +218,19 @@ The original v1 (whitespace BPE) and v2 (byte-level BPE) tokenizers were removed
 Every run logs per-step metrics to `<prefix>_metrics.csv`, and a live terminal dashboard renders them: loss curves on a braille canvas (raw + EMA), the validation track with running best, gradient-norm and step-time sparklines, progress and ETA. Open it in a second terminal while training:
 
 ```bash
-./build/grad watch                      # newest run in this directory
-./build/grad watch tinystories_modern   # or a specific run prefix
+./build/noni watch                      # newest run in this directory
+./build/noni watch tinystories_modern   # or a specific run prefix
 ```
 
 It refreshes once a second, works on finished runs too (the CSV is the run's permanent record), and `q` quits.
 
-Long runs are interruptible: Ctrl-C saves a resume pair (`runs/<prefix>_resume_model.bin` + `runs/<prefix>_resume_state.bin`, holding weights, Adam moments, and schedule position). It is refreshed on interruption, at every eval interval, and every `--save-every N` steps, so a crash costs at most that many steps. `grad all` defaults to `--save-every 50` and, on the next run, notices the saved state and continues automatically (`--fresh` starts over):
+Long runs are interruptible: Ctrl-C saves a resume pair (`runs/<prefix>_resume_model.bin` + `runs/<prefix>_resume_state.bin`, holding weights, Adam moments, and schedule position). It is refreshed on interruption, at every eval interval, and every `--save-every N` steps, so a crash costs at most that many steps. `noni all` defaults to `--save-every 50` and, on the next run, notices the saved state and continues automatically (`--fresh` starts over):
 
 ```bash
-./build/grad train data/tinystories.txt medium --save-every 50      # save every 50 steps
-./build/grad train data/tinystories.txt medium resume               # continue where it stopped
-./build/grad train data/tinystories.txt medium runs/tinystories_cl100k_best.bin # warm-start
-./build/grad all data/tinystories.txt medium --tokenizer cl100k     # auto-resumes if state exists
+./build/noni train data/tinystories.txt medium --save-every 50      # save every 50 steps
+./build/noni train data/tinystories.txt medium resume               # continue where it stopped
+./build/noni train data/tinystories.txt medium runs/tinystories_cl100k_best.bin # warm-start
+./build/noni all data/tinystories.txt medium --tokenizer cl100k     # auto-resumes if state exists
 ```
 
 A resumed or warm-started run reseeds the data loader (by step position and checkpoint path respectively), so it draws fresh training windows instead of replaying the batches the checkpoint already saw.
@@ -240,20 +238,20 @@ A resumed or warm-started run reseeds the data loader (by step position and chec
 `--seed N` (default 42) drives weight initialization, window sampling, and dropout together, for repeating an experiment under a different seed; the default reproduces runs made before the flag existed. Resume such a run with the same `--seed`:
 
 ```bash
-./build/grad train data/tinystories.txt medium --seed 7
-./build/grad train data/tinystories.txt medium resume --seed 7
+./build/noni train data/tinystories.txt medium --seed 7
+./build/noni train data/tinystories.txt medium resume --seed 7
 ```
 
 ## Performance
 
 Training throughput against PyTorch 2.14 on the same M3 Pro, fp32, under the repeated-trial protocol. The PyTorch side ([`benchmarks/pytorch_baseline.py`](benchmarks/pytorch_baseline.py)) builds the identical models with idiomatic fused QKV and `scaled_dot_product_attention`:
 
-| training config | grad.cpp (CPU) | PyTorch (CPU) | PyTorch (MPS GPU) |
+| training config | noni (CPU) | PyTorch (CPU) | PyTorch (MPS GPU) |
 |---|---:|---:|---:|
 | 22M · d512 L6 · seq 96 | **6,560 tok/s** | 4,370 | 9,464 |
 | 70M · d768 L8 · seq 256 | **2,542 tok/s** | 2,458 | 6,794 |
 
-On CPU, grad.cpp is 1.5× faster than PyTorch at 22M, where per-op overhead matters. At 70M they are at parity, because both spend the step in the same Accelerate GEMMs. PyTorch's GPU backend is 1.4× faster than grad.cpp's CPU mode at 22M and 2.7× faster at 70M, because it keeps the whole step on the device. grad.cpp's [Metal-resident mode](#metal-resident-execution) does the same and beats it: 14,760 vs 9,464 tok/s at 22M, 7,282 vs 6,794 at 70M. These are results for these workloads, not claims about either framework in general. Raw records and method: [BENCHMARKS.md](BENCHMARKS.md#head-to-head-pytorch-214-on-m3-pro-2026-09-25). The 22M/70M labels and their numbers were measured with the removed 5k/16k tokenizers; the same presets now carry a 100k+ vocabulary, whose embedding dominates the extra parameters.
+On CPU, noni is 1.5× faster than PyTorch at 22M, where per-op overhead matters. At 70M they are at parity, because both spend the step in the same Accelerate GEMMs. PyTorch's GPU backend is 1.4× faster than noni's CPU mode at 22M and 2.7× faster at 70M, because it keeps the whole step on the device. noni's [Metal-resident mode](#metal-resident-execution) does the same and beats it: 14,760 vs 9,464 tok/s at 22M, 7,282 vs 6,794 at 70M. These are results for these workloads, not claims about either framework in general. Raw records and method: [BENCHMARKS.md](BENCHMARKS.md#head-to-head-pytorch-214-on-m3-pro-2026-09-25). The 22M/70M labels and their numbers were measured with the removed 5k/16k tokenizers; the same presets now carry a 100k+ vocabulary, whose embedding dominates the extra parameters.
 
 The full optimization history, 1.2 → 7.9 steps/s across 11 measured rounds including null results, is in [BENCHMARKS.md](BENCHMARKS.md). Current benchmark commands run repeated trials, report the median, identify dirty builds, record the compiler/system/backend, and optionally write JSON.
 
@@ -262,14 +260,14 @@ The full optimization history, 1.2 → 7.9 steps/s across 11 measured rounds inc
 `--device metal` (or `GRAD_DEVICE=metal`) runs the whole training step, forward, backward, gradient clipping and AdamW, on the Apple GPU:
 
 ```bash
-./build/grad train data/shakespeare.txt small --device metal
-./build/grad bench --device metal --json grad-metal.json
-./build/grad eval ckpt.bin data/tinystories.txt --device metal
+./build/noni train data/shakespeare.txt small --device metal
+./build/noni bench --device metal --json grad-metal.json
+./build/noni eval ckpt.bin data/tinystories.txt --device metal
 ```
 
 **Status: measured, and faster than PyTorch's GPU backend at every size tested** (M3 Pro, fp32; [BENCHMARKS.md](BENCHMARKS.md#metal-resident-mode-2026-09-27-m3-pro)):
 
-| training config | grad.cpp CPU | grad.cpp Metal | PyTorch MPS |
+| training config | noni CPU | noni Metal | PyTorch MPS |
 |---|---:|---:|---:|
 | 22M | 6,380 tok/s | **14,760 tok/s** | 9,464 |
 | 70M GPT-2 block | 2,542 | **7,282** | 6,794 |
@@ -277,7 +275,7 @@ The full optimization history, 1.2 → 7.9 steps/s across 11 measured rounds inc
 
 Metal and CPU training losses agree to the log's 6 significant digits at 70M from the same seed. The price is memory: a flat 5.1GB at 70M against the CPU mode's 1.3 to 3.1GB. The default device is still the CPU, including its large-matmul GPU offload.
 
-**How it works.** Unified memory means tensors never move: in Metal mode their storage is shared `MTLBuffer`s, and each op encodes its kernel into one command stream instead of running on the calling thread. The CPU encodes a whole step while the GPU executes it, and waits only when it reads a result: once per optimizer step in `grad train` (the losses and gradient norm, read together after AdamW is encoded), never inside a `grad bench` trial. Reads are safe by construction: a tensor handed to the GPU makes its CPU accessors wait for queued work first, and one never handed to the GPU never waits. GEMMs run on MPS; attention's per-head products, norms, softmax, the fused cross-entropy, embeddings, RoPE, dropout, AdamW and the gradient norm are kernels in [`metal_kernels.metal`](src/transformer/metal_kernels.metal), compiled at startup, so building needs no Metal toolchain.
+**How it works.** Unified memory means tensors never move: in Metal mode their storage is shared `MTLBuffer`s, and each op encodes its kernel into one command stream instead of running on the calling thread. The CPU encodes a whole step while the GPU executes it, and waits only when it reads a result: once per optimizer step in `noni train` (the losses and gradient norm, read together after AdamW is encoded), never inside a `noni bench` trial. Reads are safe by construction: a tensor handed to the GPU makes its CPU accessors wait for queued work first, and one never handed to the GPU never waits. GEMMs run on MPS; attention's per-head products, norms, softmax, the fused cross-entropy, embeddings, RoPE, dropout, AdamW and the gradient norm are kernels in [`metal_kernels.metal`](src/transformer/metal_kernels.metal), compiled at startup, so building needs no Metal toolchain.
 
 **What stays on the CPU:** data loading, token-id validation, KV-cached generation (single-token decoding is latency-bound; it reads the GPU-trained weights directly), and checkpoint I/O. Checkpoints are the same files in both modes.
 

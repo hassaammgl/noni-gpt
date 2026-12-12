@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compatibility shim: the prepare -> train -> sample pipeline now lives in
-# the grad binary as `grad all`. This script forwards to it, building first
+# the noni binary as `noni all`. This script forwards to it, building first
 # if needed, so existing invocations keep working.
 #
 #   ./train_and_run.sh                                  # quick smoke run + sample
@@ -10,7 +10,7 @@
 #   ./train_and_run.sh --chat                           # REPL after sampling
 #   ./train_and_run.sh --rebuild ...                    # rebuild first
 #
-# Run `./build/grad all --help` for every option. The checkpoint is written
+# Run `./build/noni all --help` for every option. The checkpoint is written
 # as <corpus-stem>_<tokenizer>[_modern][_fast]_final.bin.
 set -euo pipefail
 
@@ -27,9 +27,9 @@ for arg in "$@"; do
     fi
 done
 
-if [[ $REBUILD -eq 1 || ! -x build/grad ]]; then
+if [[ $REBUILD -eq 1 || ! -x build/noni ]]; then
     cmake -S "$ROOT" -B "$ROOT/build" -DCMAKE_BUILD_TYPE=Release >/dev/null
     cmake --build "$ROOT/build" -j "${JOBS:-$(nproc)}"
 fi
 
-exec "$ROOT/build/grad" all "${ARGS[@]}"
+exec "$ROOT/build/noni" all "${ARGS[@]}"

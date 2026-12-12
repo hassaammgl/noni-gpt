@@ -4,14 +4,14 @@ One row per optimization iteration, so the performance story is readable at a gl
 
 **Machine:** Apple M2 Pro (arm64, 10-core CPU), macOS, for rounds #0-11 and the PyTorch head-to-head. The 70M long-run measurement below is from an Apple M3 Pro (12-core CPU). Release build (`-O3 -march=native`), Apple Accelerate BLAS, single process.
 
-**Historical workload (#0-11):** `./build/grad bench 20`
+**Historical workload (#0-11):** `./build/noni bench 20`
 - *Training:* full model config: d_model 512, 6 layers, 8 heads, seq 96, batch 8, vocab 5000 (~22M params). 3 warmup steps, then one 20-step timed window.
 - *Generation:* 64 tokens sampled at temperature 0.8 from a short prompt, same model config.
 
 The v0.1 benchmark protocol uses repeated windows and machine-readable provenance:
 
 ```bash
-./build/grad bench --steps 20 --warmup 3 --trials 5 --json grad-benchmark.json
+./build/noni bench --steps 20 --warmup 3 --trials 5 --json grad-benchmark.json
 .venv/bin/python benchmarks/pytorch_baseline.py \
   --preset small --device cpu --steps 20 --warmup 3 --trials 5 \
   --json pytorch-cpu-benchmark.json
@@ -46,7 +46,7 @@ Not an optimization round, and on different hardware (M3 Pro), so not comparable
 
 Both engines measured under the repeated-trial protocol on an idle M3 Pro, fp32, with the same configs, optimizer settings and loss (PyTorch side: [`benchmarks/pytorch_baseline.py`](benchmarks/pytorch_baseline.py), idiomatic fused QKV and `scaled_dot_product_attention`). Raw JSON and method: [`benchmarks/results/2026-09-25-m3pro/`](benchmarks/results/2026-09-25-m3pro/).
 
-| training config | grad.cpp (CPU) | PyTorch (CPU) | PyTorch (MPS GPU) |
+| training config | noni (CPU) | PyTorch (CPU) | PyTorch (MPS GPU) |
 |---|---:|---:|---:|
 | 22M `small` · d512 L6 · seq 96 · batch 8 | **6,560 tok/s** | 4,370 | 9,464 |
 | 70M `medium` (GPT-2 block) · d768 L8 · seq 256 · 8×4 | **2,542 tok/s** | 2,458 | 6,794 |
@@ -54,25 +54,25 @@ Both engines measured under the repeated-trial protocol on an idle M3 Pro, fp32,
 
 Readings:
 
-- **On CPU, grad.cpp's lead shrinks with scale: 1.50× at 22M, 1.03 to 1.07× at 70M.** At 22M per-op overhead is a large share of the step, and that is where a specialized engine wins. At 70M the step is dominated by large GEMMs, and both engines hand those to the same Accelerate/AMX BLAS. Parity there is the expected result, not a regression.
-- **The GPU gap widens with scale: PyTorch MPS is 1.44× faster at 22M and 2.3 to 2.7× faster at 70M.** grad.cpp sends only matmuls above ~10 GFLOP to the GPU, one synchronous dispatch at a time (#7, #11). PyTorch keeps the whole step on the device. Closing this gap takes a device-resident Metal execution path, not more CPU tuning.
+- **On CPU, noni's lead shrinks with scale: 1.50× at 22M, 1.03 to 1.07× at 70M.** At 22M per-op overhead is a large share of the step, and that is where a specialized engine wins. At 70M the step is dominated by large GEMMs, and both engines hand those to the same Accelerate/AMX BLAS. Parity there is the expected result, not a regression.
+- **The GPU gap widens with scale: PyTorch MPS is 1.44× faster at 22M and 2.3 to 2.7× faster at 70M.** noni sends only matmuls above ~10 GFLOP to the GPU, one synchronous dispatch at a time (#7, #11). PyTorch keeps the whole step on the device. Closing this gap takes a device-resident Metal execution path, not more CPU tuning.
 - These records replace the 70M comparison withdrawn below.
 
 ## Metal-resident mode (2026-09-27, M3 Pro)
 
-`--device metal` runs the whole step on the GPU ([design](docs/design/metal-resident.md)): forward, backward, clipping and AdamW encoded into one command stream, with the CPU waiting once per `grad train` step and never inside a bench trial. Measured on an idle M3 Pro under the repeated-trial protocol, each measurement gated on a quiet machine; the PyTorch column is the 2026-09-25 head-to-head above. Raw JSON: [`benchmarks/results/2026-09-27-m3pro-metal/`](benchmarks/results/2026-09-27-m3pro-metal/).
+`--device metal` runs the whole step on the GPU ([design](docs/design/metal-resident.md)): forward, backward, clipping and AdamW encoded into one command stream, with the CPU waiting once per `noni train` step and never inside a bench trial. Measured on an idle M3 Pro under the repeated-trial protocol, each measurement gated on a quiet machine; the PyTorch column is the 2026-09-25 head-to-head above. Raw JSON: [`benchmarks/results/2026-09-27-m3pro-metal/`](benchmarks/results/2026-09-27-m3pro-metal/).
 
-| training config | grad.cpp CPU | **grad.cpp Metal** | PyTorch MPS | Metal vs CPU | Metal vs PyTorch MPS |
+| training config | noni CPU | **noni Metal** | PyTorch MPS | Metal vs CPU | Metal vs PyTorch MPS |
 |---|---:|---:|---:|---:|---:|
 | 22M `small` | 6,380 tok/s | **14,760 tok/s** | 9,464 | 2.3× | **1.56×** |
 | 70M `medium` (GPT-2 block) | 2,542 | **7,282** | 6,794 | 2.9× | **1.07×** |
 | 69M `modern` (Llama block) | 2,602 | **7,509** | 6,008 | 2.9× | **1.25×** |
 
-(22M: `grad bench --device metal --steps 20 --trials 5`, two rounds, 14,830 and 14,687. 70M: `benchmarks/time_train_steps.sh`, median of steps 5 to 60.)
+(22M: `noni bench --device metal --steps 20 --trials 5`, two rounds, 14,830 and 14,687. 70M: `benchmarks/time_train_steps.sh`, median of steps 5 to 60.)
 
 Readings:
 
-- **grad.cpp's GPU path is faster than PyTorch's at every size measured**, by the widest margin at 22M, where PyTorch's per-op overhead is the largest share of the step. At 70M, where both are dominated by the same MPS GEMMs, the lead narrows to 7 to 25%. The Llama block's larger margin comes mostly from PyTorch being slower on it (6,008 vs 6,794 tok/s); which of its ops costs PyTorch the difference has not been profiled.
+- **noni's GPU path is faster than PyTorch's at every size measured**, by the widest margin at 22M, where PyTorch's per-op overhead is the largest share of the step. At 70M, where both are dominated by the same MPS GEMMs, the lead narrows to 7 to 25%. The Llama block's larger margin comes mostly from PyTorch being slower on it (6,008 vs 6,794 tok/s); which of its ops costs PyTorch the difference has not been profiled.
 - **The same model, not an approximation.** At 70M, from the same seed, Metal and CPU training losses agree to the 6 significant digits the metrics log records: 16 steps of `medium` and 226 of `modern`. Repeated Metal runs are bitwise identical, and dropout masks are bit-identical to the CPU's.
 - **Zero waits inside a bench trial**: per 22M step, 935 kernel dispatches in 29 command buffers, and no CPU/GPU syncs.
 - **The stream's tuning knobs do not matter here (a null result).** Sweeping `GRAD_METAL_COMMIT` over 8 to 128 and `GRAD_METAL_MAX_IN_FLIGHT` over 4 to 64 at 22M moved throughput by less than 3% (14,519 to 14,934 tok/s), within noise. The GPU is compute-bound, not dispatch-bound, and the defaults (32, 16) stay.
@@ -83,13 +83,13 @@ Readings:
 
 Same machine, same session, runs interleaved minutes apart. The PyTorch side is [`benchmarks/pytorch_baseline.py`](benchmarks/pytorch_baseline.py): the identical 22.0M-parameter config, optimizer settings, dropout placement, and loss, but written as idiomatic PyTorch with fused QKV and `scaled_dot_product_attention`. Training throughput is fp32.
 
-| training config | grad.cpp (CPU) | PyTorch (CPU) | PyTorch (MPS GPU) |
+| training config | noni (CPU) | PyTorch (CPU) | PyTorch (MPS GPU) |
 |---|---:|---:|---:|
 | 22M · d512 L6 · seq 96 · batch 8 | **5,418 tok/s** | 3,685 | 8,112 |
 
 Readings:
 
-- **grad.cpp beats PyTorch CPU by 1.5× on this config.** Specialization and lower per-op overhead are useful here; this does not imply general PyTorch API or workload superiority.
+- **noni beats PyTorch CPU by 1.5× on this config.** Specialization and lower per-op overhead are useful here; this does not imply general PyTorch API or workload superiority.
 - **PyTorch MPS leads by 1.5×.** The current Metal backend dispatches synchronously while the CPU waits. Persistent device execution and fused kernels are the next architectural work.
 - Conditions: the 22M number re-measured at 7.1 steps/s vs optimization round #11's 7.9 due to ambient variance; both sides of the head-to-head ran interleaved under the same conditions.
 

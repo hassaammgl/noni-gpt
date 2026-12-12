@@ -9,9 +9,9 @@
 # few steps; failures that need a trained model's value ranges, such as an
 # activation that only saturates after thousands of steps, show up here.
 #
-# Usage: benchmarks/metal_soak.sh <grad-binary> <corpus.txt> <preset> <steps> [train flags...]
-#   e.g. benchmarks/metal_soak.sh build/grad data/shakespeare.txt small 8000
-#        benchmarks/metal_soak.sh build/grad data/tinystories.txt medium 1500 --tokenizer cl100k
+# Usage: benchmarks/metal_soak.sh <noni-binary> <corpus.txt> <preset> <steps> [train flags...]
+#   e.g. benchmarks/metal_soak.sh build/noni data/shakespeare.txt small 8000
+#        benchmarks/metal_soak.sh build/noni data/tinystories.txt medium 1500 --tokenizer cl100k
 #
 # Both runs use the default seed unless the flags pass --seed. Each device
 # trains in $SOAK_DIR/<device> (default ./soak; replaced on every run),
@@ -30,7 +30,7 @@
 # norm or failed, else 0; loss agreement is reported, not judged, since
 # with dropout on the two devices drift apart by ordinary rounding.
 set -uo pipefail
-BIN="${1:?usage: metal_soak.sh <grad> <corpus> <preset> <steps> [train flags...]}"
+BIN="${1:?usage: metal_soak.sh <noni> <corpus> <preset> <steps> [train flags...]}"
 CORPUS="${2:?corpus}"
 PRESET="${3:?preset}"
 STEPS="${4:?steps}"

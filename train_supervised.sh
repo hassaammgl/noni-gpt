@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Self-resuming supervisor for a grad.cpp training run.
+# Self-resuming supervisor for a noni-gpt training run.
 #
 # Survives the process dying, the box rebooting, a session reset, or an OOM
 # kill. On every start it asks the checkpoint how far the run got and either
@@ -20,7 +20,7 @@ PRESET="${2:?usage: train_supervised.sh <corpus.txt> <preset> [max_restarts]}"
 MAX_RESTARTS="${3:-500}"
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BIN="$REPO/build/grad"
+BIN="$REPO/build/noni"
 cd "$REPO" || exit 1
 OUT="${GRAD_OUT_DIR:-$REPO/runs}"
 export GRAD_OUT_DIR="$OUT"
@@ -107,7 +107,7 @@ for (( attempt = 1; attempt <= MAX_RESTARTS; attempt++ )); do
     # 2 = the command line was rejected (unknown preset, bad flag). Retrying
     # the same arguments cannot succeed, so stop instead of crashlooping.
     if [ $rc -eq 2 ]; then
-        log "FATAL: grad rejected the command line (see above); not restarting"
+        log "FATAL: noni rejected the command line (see above); not restarting"
         exit 2
     fi
 

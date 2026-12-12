@@ -1,4 +1,4 @@
-// grad generate: greedy and sampled continuations of one prompt from a
+// noni generate: greedy and sampled continuations of one prompt from a
 // saved checkpoint.
 
 #include "cli/args.h"
@@ -78,7 +78,7 @@ int run_generate(const Invocation& invocation) {
     add_tokenizer_option(cmd, tokenizer_flag, kInferenceTokenizerHelp);
     if (cmd.parse(invocation.args) == ParseResult::HelpShown) return 0;
 
-    std::cout << "\ngrad.cpp Generation\n" << std::endl;
+    std::cout << "\nnoni Generation\n" << std::endl;
     const auto [model, tokenizer] =
         load_for_inference(checkpoint, corpus, vocab, parse_tokenizer_flag(tokenizer_flag));
     const Prompt chosen = choose_prompt(prompt, corpus, model.getVocabSize(), *tokenizer);

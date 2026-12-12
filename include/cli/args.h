@@ -1,13 +1,13 @@
 #pragma once
 
-// A small declarative command-line parser for the grad subcommands.
+// A small declarative command-line parser for the noni subcommands.
 //
 // Each command declares what it accepts and binds every argument to a
 // variable whose current value is the default:
 //
 //     int seq = 256;
 //     std::optional<int> vocab;
-//     cli::Command cmd("grad eval", "Score a checkpoint");
+//     cli::Command cmd("noni eval", "Score a checkpoint");
 //     cmd.positional("ckpt", checkpoint, "checkpoint to score");
 //     cmd.optional("vocab", vocab, "vocab size").at_least(1);
 //     cmd.optional("seq", seq, "window length").at_least(1);
@@ -158,7 +158,7 @@ private:
 class Command {
 public:
     // usage_name is what the user typed to reach this command
-    // ("./build/grad eval"); summary is its one-line description.
+    // ("./build/noni eval"); summary is its one-line description.
     Command(std::string usage_name, std::string summary);
     Command(const Command&) = delete;
     Command& operator=(const Command&) = delete;

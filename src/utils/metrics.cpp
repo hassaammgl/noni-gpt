@@ -92,7 +92,7 @@ void TrainingMetrics::print_summary() {
     const double seconds = std::chrono::duration<double>(end - start_time_).count();
 
     // Everything here covers this process only. A resumed run's earlier
-    // segments live in the metrics CSV (`grad watch` sums them).
+    // segments live in the metrics CSV (`noni watch` sums them).
     std::cout << "\n\n=== Training Complete ===" << std::endl;
     if (start_step_ > 0) {
         std::cout << "Time this session: " << std::fixed << std::setprecision(0) << seconds

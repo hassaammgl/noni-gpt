@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Long-running training container entrypoint.
 #
-# Runs `grad all` for the configured corpus/preset/encoding, resumes from the
+# Runs `noni all` for the configured corpus/preset/encoding, resumes from the
 # latest saved state after a crash or reboot, and stops doing work once
 # <prefix>_final.bin exists. A completed container stays up (idling) so the
 # `unless-stopped` restart policy does not start the run over.
@@ -13,7 +13,7 @@
 #   GRAD_PRESET      fast|small|medium|modern    (default small)
 #   GRAD_TOKENIZER   cl100k|o200k                (default cl100k)
 #   GRAD_STEPS       optimizer steps, 0=preset   (default 0)
-#   GRAD_EXTRA_ARGS  extra `grad all` flags      (default empty)
+#   GRAD_EXTRA_ARGS  extra `noni all` flags      (default empty)
 #   GRAD_IGNORE_DONE 1 = train even if a final checkpoint exists
 set -uo pipefail
 
@@ -87,7 +87,7 @@ if ! resolve_corpus "$CORPUS_SPEC"; then
     exit 1
 fi
 
-# Same derivation as grad.sh / train_supervised.sh: <stem>_<encoding>
+# Same derivation as noni.sh / train_supervised.sh: <stem>_<encoding>
 # [_modern][_fast]_final.bin.
 stem="$(basename "$CORPUS")"
 stem="${stem%.*}"
@@ -138,7 +138,7 @@ on_signal() {
 }
 trap on_signal TERM INT
 
-echo "grad container: corpus=$CORPUS preset=$PRESET tokenizer=$TOKENIZER steps=$STEPS"
+echo "noni container: corpus=$CORPUS preset=$PRESET tokenizer=$TOKENIZER steps=$STEPS"
 echo "artifacts: $OUT"
 
 while true; do
@@ -148,8 +148,8 @@ while true; do
         idle_forever
     fi
 
-    echo "starting: ./build/grad ${args[*]}"
-    ./build/grad "${args[@]}" &
+    echo "starting: ./build/noni ${args[*]}"
+    ./build/noni "${args[@]}" &
     child=$!
     wait "$child"
     rc=$?
@@ -162,9 +162,9 @@ while true; do
     fi
 
     if [[ "$rc" -eq 0 ]]; then
-        echo "grad exited without a final checkpoint; resuming in 30s"
+        echo "noni exited without a final checkpoint; resuming in 30s"
     else
-        echo "grad exited with status $rc; resuming in 30s"
+        echo "noni exited with status $rc; resuming in 30s"
     fi
     sleep 30
 done

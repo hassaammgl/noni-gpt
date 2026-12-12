@@ -35,7 +35,7 @@ TokenizerKind detect_tokenizer_file(const std::string& path) {
     if (file.gcount() != 4 || std::string_view(magic.data(), 4) != Tiktoken::kFileMagic) {
         throw std::runtime_error("Tokenizer file " + path
                                  + " is not a GTKT file; the v1/v2 tokenizers were removed, so "
-                                   "re-run `grad prepare --tokenizer cl100k|o200k`");
+                                   "re-run `noni prepare --tokenizer cl100k|o200k`");
     }
     std::array<unsigned char, 8> header{};
     file.read(reinterpret_cast<char*>(header.data()), header.size());

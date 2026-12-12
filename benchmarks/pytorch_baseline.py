@@ -2,7 +2,7 @@
 """PyTorch baseline for the BENCHMARKS.md head-to-head.
 
 Builds the same model configs as the C++ presets (`small` mirrors what
-`./build/grad bench` times; `medium`/`modern` mirror the training
+`./build/noni bench` times; `medium`/`modern` mirror the training
 presets) in idiomatic PyTorch, and times training the same way: warmup,
 repeated timed windows, and median steps/s and tokens/s.
 
@@ -35,7 +35,7 @@ import sys
 import time
 
 # torch is imported in main(), not here, so this table can be read without
-# it: CI's check_presets.py compares it against `grad presets --json`.
+# it: CI's check_presets.py compares it against `noni presets --json`.
 #
 # Mirrors the model fields of the C++ presets (src/cli/presets.cpp):
 # vocab, d_model, layers, heads, max_len, seq_length, micro-batch,

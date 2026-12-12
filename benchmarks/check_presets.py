@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Check that pytorch_baseline.py's preset table matches grad's.
+"""Check that pytorch_baseline.py's preset table matches noni's.
 
 The PyTorch baseline builds each preset's model itself, so its PRESETS
 table is a second copy of src/cli/presets.cpp. This compares every field
-the baseline uses against `grad presets --json` and fails on any
+the baseline uses against `noni presets --json` and fails on any
 difference, so the head-to-head cannot silently drift into comparing
 different models. Needs no torch.
 
-Usage: python3 benchmarks/check_presets.py ./build/grad
+Usage: python3 benchmarks/check_presets.py ./build/noni
 """
 
 import json
@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pytorch_baseline import LR, PRESETS  # noqa: E402  (torch is not imported)
 
-# Baseline key -> `grad presets --json` key.
+# Baseline key -> `noni presets --json` key.
 FIELDS = {
     "vocab": "vocab_size",
     "d": "d_model",
@@ -47,7 +47,7 @@ def same(a, b) -> bool:
 def compare(cpp: dict) -> list:
     errors = []
     if set(cpp) != set(PRESETS):
-        errors.append(f"preset names differ: grad has {sorted(cpp)}, "
+        errors.append(f"preset names differ: noni has {sorted(cpp)}, "
                       f"the baseline has {sorted(PRESETS)}")
     for name in sorted(set(cpp) & set(PRESETS)):
         ours, theirs = PRESETS[name], cpp[name]
@@ -57,11 +57,11 @@ def compare(cpp: dict) -> list:
         for key, cpp_key in FIELDS.items():
             if key in ours and not same(ours[key], theirs[cpp_key]):
                 errors.append(f"{name}.{key}: baseline {ours[key]!r}, "
-                              f"grad {cpp_key}={theirs[cpp_key]!r}")
+                              f"noni {cpp_key}={theirs[cpp_key]!r}")
         # The baseline trains every preset at one learning rate.
         if not same(LR, theirs["learning_rate"]):
             errors.append(f"{name}: baseline LR {LR!r}, "
-                          f"grad learning_rate={theirs['learning_rate']!r}")
+                          f"noni learning_rate={theirs['learning_rate']!r}")
     return errors
 
 
@@ -77,7 +77,7 @@ def main(argv: list) -> int:
         print(f"MISMATCH {error}", file=sys.stderr)
     if errors:
         return 1
-    print(f"pytorch_baseline.py presets match grad presets "
+    print(f"pytorch_baseline.py presets match noni presets "
           f"({len(cpp)} presets x {len(FIELDS) + 1} fields)")
     return 0
 

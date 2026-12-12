@@ -1,4 +1,4 @@
-// grad watch: live terminal dashboard over a run's metrics CSV.
+// noni watch: live terminal dashboard over a run's metrics CSV.
 
 #include "cli/args.h"
 #include "commands.h"

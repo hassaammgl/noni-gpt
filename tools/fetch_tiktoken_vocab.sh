@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Downloads the official tiktoken vocabularies used by `grad prepare
+# Downloads the official tiktoken vocabularies used by `noni prepare
 # --tokenizer cl100k|o200k` (and train/generate/eval) into data/tiktoken/.
 #
 #   tools/fetch_tiktoken_vocab.sh
@@ -28,4 +28,4 @@ done
 
 echo
 echo "Done. Verify with:"
-echo "  GRAD_TIKTOKEN_DIR=$dest ./build/grad prepare <corpus> --tokenizer cl100k"
+echo "  GRAD_TIKTOKEN_DIR=$dest ./build/noni prepare <corpus> --tokenizer cl100k"

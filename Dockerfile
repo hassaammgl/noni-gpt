@@ -29,15 +29,15 @@ RUN apt-get update \
 
 WORKDIR /app
 
-COPY --from=build /src/build/grad /app/build/grad
+COPY --from=build /src/build/noni /app/build/noni
 COPY tools /app/tools
 COPY data/shakespeare.txt /app/data/shakespeare.txt
-COPY docker/entrypoint.sh /usr/local/bin/grad-entrypoint.sh
+COPY docker/entrypoint.sh /usr/local/bin/noni-entrypoint.sh
 
-RUN chmod +x /usr/local/bin/grad-entrypoint.sh \
+RUN chmod +x /usr/local/bin/noni-entrypoint.sh \
  && mkdir -p /app/runs
 
 ENV GRAD_OUT_DIR=/app/runs
 ENV HOME=/tmp
 
-ENTRYPOINT ["/usr/local/bin/grad-entrypoint.sh"]
+ENTRYPOINT ["/usr/local/bin/noni-entrypoint.sh"]

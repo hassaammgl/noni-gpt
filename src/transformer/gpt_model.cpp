@@ -390,7 +390,7 @@ GPTModel GPTModel::load(const std::string& filepath) {
         CheckpointReader in(file);
         const uint32_t magic = in.scalar<uint32_t>("magic number");
         if (magic != kCheckpointMagic) {
-            in.fail("not a grad.cpp checkpoint (wrong magic number)");
+            in.fail("not a noni checkpoint (wrong magic number)");
         }
         const uint32_t version = in.scalar<uint32_t>("format version");
         if (version != 1 && version != 2) {

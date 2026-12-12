@@ -1,9 +1,9 @@
 services:
-  grad:
+  noni:
     build:
       context: .
-    image: grad-cpp:local
-    container_name: grad-cpp
+    image: noni-gpt:local
+    container_name: noni-gpt
     # Starts on boot and after a crash; a finished run idles in the
     # entrypoint instead of restarting from scratch.
     restart: unless-stopped

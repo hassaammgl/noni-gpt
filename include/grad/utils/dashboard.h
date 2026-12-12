@@ -11,7 +11,7 @@ namespace grad::utils {
 int run_dashboard(const std::string& csv_path, bool once);
 
 // Most recently modified *_metrics.csv in dir, or "" if none - the
-// default target for `grad watch`.
+// default target for `noni watch`.
 std::string newest_metrics_csv(const std::string& dir);
 
 }  // namespace grad::utils

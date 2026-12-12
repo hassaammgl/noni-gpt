@@ -1,4 +1,4 @@
-// grad train / grad train-fast: train a preset on a corpus, from scratch,
+// noni train / noni train-fast: train a preset on a corpus, from scratch,
 // from a resume pair, or warm-started from a checkpoint.
 
 #include "cli/args.h"
@@ -83,7 +83,7 @@ TrainingData map_prepared(const std::string& corpus_path, int vocab_size, int se
     const std::string cache_file = tokenizer_path(corpus_path, kind);
     if (!std::ifstream(cache_file).good()) {
         throw std::runtime_error("Found token files but no tokenizer file (" + cache_file
-                                 + "); run: ./build/grad prepare " + corpus_path + " --tokenizer "
+                                 + "); run: ./build/noni prepare " + corpus_path + " --tokenizer "
                                  + tokenizer_kind_flag(kind));
     }
     std::unique_ptr<Tokenizer> tokenizer = load_existing_tokenizer(corpus_path, vocab_size, kind);
@@ -228,7 +228,7 @@ struct TrainRequest {
 int train(const TrainRequest& request) {
     const Preset& preset = request.preset;
     const std::string& corpus_path = request.corpus_path;
-    std::cout << "\ngrad.cpp Training (" << preset.name << ")\n" << std::endl;
+    std::cout << "\nnoni Training (" << preset.name << ")\n" << std::endl;
 
     const bool resume = (request.init == "resume");
     const std::string warm_start_path = resume ? "" : request.init;
@@ -324,7 +324,7 @@ int train(const TrainRequest& request) {
     // exits 0 like a finished one. train_supervised.sh relies on that and
     // tells the two apart by whether <prefix>_final.bin exists.
     if (!trainer.train()) {
-        std::cout << "\nResume with: ./build/grad "
+        std::cout << "\nResume with: ./build/noni "
                   << (request.via_train_fast
                           ? "train-fast " + corpus_path
                           : "train " + corpus_path + " " + std::string(preset.name))
@@ -344,7 +344,7 @@ int train(const TrainRequest& request) {
     return 0;
 }
 
-// Presets `grad train` accepts: all but "fast", which is train-fast's.
+// Presets `noni train` accepts: all but "fast", which is train-fast's.
 std::string train_preset_names() {
     std::string names;
     for (const Preset& preset : presets()) {
@@ -393,7 +393,7 @@ int run_train(const Invocation& invocation) {
         "saves <prefix>_resume_model.bin and _resume_state.bin, which are also "
         "refreshed at every eval interval and every --save-every steps.");
     cmd.optional("corpus", corpus, "plain-text corpus");
-    cmd.optional("preset", preset_name, "one of " + train_preset_names() + "; see grad presets");
+    cmd.optional("preset", preset_name, "one of " + train_preset_names() + "; see noni presets");
     cmd.optional("init", init, kInitHelp).metavar("CKPT|resume");
     cmd.option("--seed", seed, kSeedHelp);
     cmd.option("--save-every", save_every, kSaveEveryHelp).at_least(1).metavar("N");

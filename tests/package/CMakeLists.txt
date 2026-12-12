@@ -1,4 +1,4 @@
-# Minimal downstream project: checks that an installed grad.cpp package is
+# Minimal downstream project: checks that an installed noni package is
 # usable through find_package alone, including the C++20 requirement it
 # exports. CI configures it against the prefix
 # from `cmake --install`:

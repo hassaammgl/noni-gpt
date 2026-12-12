@@ -38,7 +38,7 @@ elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
     set(CMAKE_CXX_FLAGS_RELEASE "/O2 /Oi /Ot /GL /DNDEBUG")
 endif()
 
-option(GRAD_WARNINGS_AS_ERRORS "Treat compiler warnings as errors in grad.cpp's own targets" OFF)
+option(GRAD_WARNINGS_AS_ERRORS "Treat compiler warnings as errors in noni's own targets" OFF)
 
 function(grad_enable_warnings target)
     if(MSVC)
@@ -224,6 +224,17 @@ add_executable(grad
     src/cli/bench.cpp
     src/cli/watch.cpp
 )
+# The command is installed as `noni`. Keep target name `grad` so the CMake
+# targets and the existing package/install rules do not churn.
+set_target_properties(grad PROPERTIES OUTPUT_NAME noni)
+if(UNIX)
+    # Compatibility: old scripts and muscle memory still call build/grad.
+    add_custom_command(TARGET grad POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E rm -f "${CMAKE_CURRENT_BINARY_DIR}/grad"
+        COMMAND ${CMAKE_COMMAND} -E create_symlink
+                "$<TARGET_FILE_NAME:grad>" "${CMAKE_CURRENT_BINARY_DIR}/grad"
+        COMMENT "Creating build/grad -> noni compatibility symlink")
+endif()
 # src/ for the executable's private headers (cli/commands.h and friends).
 target_include_directories(grad PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(grad PRIVATE grad::core)
@@ -403,4 +414,4 @@ install(FILES
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/grad
 )
 
-message(STATUS "grad.cpp ${PROJECT_VERSION}: ${CMAKE_BUILD_TYPE}, ${CMAKE_CXX_COMPILER_ID}")
+message(STATUS "noni-gpt ${PROJECT_VERSION}: ${CMAKE_BUILD_TYPE}, ${CMAKE_CXX_COMPILER_ID}")

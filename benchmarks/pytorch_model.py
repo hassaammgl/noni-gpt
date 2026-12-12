@@ -1,4 +1,4 @@
-"""The PyTorch side of the BENCHMARKS.md head-to-head: the grad.cpp model
+"""The PyTorch side of the BENCHMARKS.md head-to-head: the noni model
 written as idiomatic PyTorch.
 
 Architecture, parameter count, dropout placement, and weight tying match

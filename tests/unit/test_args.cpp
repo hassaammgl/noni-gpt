@@ -33,14 +33,14 @@ std::string usage_error(Command& cmd, std::initializer_list<std::string_view> to
     return "";
 }
 
-// The shape of `grad eval`: two required positionals, then optionals.
+// The shape of `noni eval`: two required positionals, then optionals.
 struct EvalArgs {
     std::string checkpoint;
     std::string corpus;
     std::optional<int> vocab;
     int seq = 256;
     int max_batches = 0;
-    Command cmd{"grad eval", "Score a checkpoint."};
+    Command cmd{"noni eval", "Score a checkpoint."};
 
     EvalArgs() {
         cmd.positional("ckpt", checkpoint, "checkpoint");
@@ -82,7 +82,7 @@ void test_positionals() {
     {
         // An empty string is a value, not an absent argument.
         std::string prompt = "unset";
-        Command cmd("grad generate", "Sample.");
+        Command cmd("noni generate", "Sample.");
         cmd.optional("prompt", prompt, "prompt");
         CHECK(parse(cmd, {""}) == ParseResult::Ok);
         CHECK(prompt.empty());
@@ -232,7 +232,7 @@ void test_options_and_switches() {
 void test_option_terminator_and_dashes() {
     std::string prompt;
     std::string corpus = "default.txt";
-    Command cmd("grad generate", "Sample.");
+    Command cmd("noni generate", "Sample.");
     cmd.optional("prompt", prompt, "prompt");
     cmd.optional("corpus", corpus, "corpus");
     // A single dash is never an option; after "--" nothing is.
@@ -250,7 +250,7 @@ void test_help() {
     {
         EvalArgs a;
         const std::string help = a.cmd.help();
-        CHECK(help.rfind("Usage: grad eval <ckpt> <corpus> [vocab] [seq] [max_batches] [options]\n",
+        CHECK(help.rfind("Usage: noni eval <ckpt> <corpus> [vocab] [seq] [max_batches] [options]\n",
                          0)
               == 0);
         CHECK(help.find("Score a checkpoint.") != std::string::npos);

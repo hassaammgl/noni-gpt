@@ -1,5 +1,5 @@
-// grad all: the one-command pipeline - prepare, train, then sample - built
-// from the same subcommands (grad prepare / train / generate / chat) so the
+// noni all: the one-command pipeline - prepare, train, then sample - built
+// from the same subcommands (noni prepare / train / generate / chat) so the
 // behavior and messages cannot drift from the individual commands.
 //
 // This is the CLI form of train_and_run.sh. It does not download the
@@ -123,8 +123,8 @@ int run_all(const Invocation& invocation) {
 
     Command cmd(invocation.usage_name(), std::string(invocation.summary));
     cmd.describe(
-        "Runs grad prepare, grad train (or train-fast for --preset fast), and grad generate "
-        "in one command, then optionally grad chat. Artifacts go to runs/ (override with "
+        "Runs noni prepare, noni train (or train-fast for --preset fast), and noni generate "
+        "in one command, then optionally noni chat. Artifacts go to runs/ (override with "
         "GRAD_OUT_DIR); the checkpoint is runs/<corpus-stem>_<tokenizer>[_modern][_fast]"
         "_final.bin. --tokenizer defaults to cl100k (GPT-4); o200k (GPT-4o) is opt-in. "
         "Both are fixed OpenAI vocabularies, fetched once with tools/fetch_tiktoken_vocab.sh. "
@@ -159,7 +159,7 @@ int run_all(const Invocation& invocation) {
 
     const Preset* preset = find_preset(preset_name);
     if (preset == nullptr) {
-        throw UsageError("unknown preset '" + preset_name + "' (see grad presets)");
+        throw UsageError("unknown preset '" + preset_name + "' (see noni presets)");
     }
     if (resume && !init.empty()) {
         throw UsageError("--resume and --init are mutually exclusive");

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Health monitor for a grad.cpp training run.
+# Health monitor for a noni-gpt training run.
 #
 # Emits one line per noteworthy training event. Stdout is the event stream:
 # stay quiet while the run is healthy, speak up on anything actionable, and
@@ -58,10 +58,10 @@ while true; do
     if [ "$step" = "$last_step" ]; then
         stall=$(( stall + 1 ))
         if [ "$stall" -eq "$STALL_POLLS" ]; then
-            if pgrep -f "grad train" >/dev/null 2>&1; then
+            if pgrep -f "noni train" >/dev/null 2>&1; then
                 say "RED FLAG: no step progress in ~$(( STALL_POLLS * POLL / 60 ))m but process is alive (hung?). Step stuck at $step."
             else
-                say "RED FLAG: no step progress and no 'grad train' process. Run died; supervisor should be resuming."
+                say "RED FLAG: no step progress and no 'noni train' process. Run died; supervisor should be resuming."
             fi
         fi
     else

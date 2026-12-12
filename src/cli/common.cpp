@@ -105,7 +105,7 @@ namespace {
 
 // Checkpoint prefix from the corpus filename: data/tinystories.txt ->
 // "tinystories" (data/shakespeare.txt keeps its historical "shakespeare").
-// train_supervised.sh and grad.sh derive the same prefix; keep them in step.
+// train_supervised.sh and noni.sh derive the same prefix; keep them in step.
 std::string checkpoint_stem(const std::string& corpus_path) {
     const size_t slash = corpus_path.find_last_of('/');
     const std::string base =
@@ -270,7 +270,7 @@ std::unique_ptr<Tokenizer> load_existing_tokenizer(const std::string& corpus_pat
     const std::string path = tokenizer_path(corpus_path, kind);
     if (!file_exists(path)) {
         throw std::runtime_error("No " + std::string(tokenizer_kind_flag(kind)) + " tokenizer "
-                                 + path + "; run: ./build/grad prepare "
+                                 + path + "; run: ./build/noni prepare "
                                  + vocab_args(corpus_path, vocab_size, kind));
     }
     std::unique_ptr<Tokenizer> tokenizer = load_tokenizer(path);

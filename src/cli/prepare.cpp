@@ -1,4 +1,4 @@
-// grad prepare: pre-tokenize a corpus once with one of the tiktoken
+// noni prepare: pre-tokenize a corpus once with one of the tiktoken
 // encodings, then write 95/5 train/val token files. Training memory-maps
 // them instead of re-encoding the corpus on every run.
 
@@ -23,8 +23,7 @@ namespace grad::cli {
 namespace {
 
 void prepare(const std::string& corpus_path, TokenizerKind kind) {
-    std::cout << "\ngrad.cpp Prepare (tokenizer " << tokenizer_kind_flag(kind) << ")\n"
-              << std::endl;
+    std::cout << "\nnoni Prepare (tokenizer " << tokenizer_kind_flag(kind) << ")\n" << std::endl;
 
     utils::print_section("Tokenizing corpus");
     std::string text = read_text_file(corpus_path);
@@ -59,7 +58,7 @@ void prepare(const std::string& corpus_path, TokenizerKind kind) {
 
     std::cout << "\nWrote " << train_bin << " (" << split << " tokens)"
               << "\nWrote " << val_bin << " (" << (tokens.size() - split) << " tokens)"
-              << "\n\nTrain with: ./build/grad train " << corpus_path << " --tokenizer "
+              << "\n\nTrain with: ./build/noni train " << corpus_path << " --tokenizer "
               << tokenizer_kind_flag(kind) << std::endl;
 }
 

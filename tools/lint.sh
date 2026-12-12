@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Formatting and static analysis for grad.cpp's C++ sources.
+# Formatting and static analysis for noni-gpt's C++ sources.
 #
 #   tools/lint.sh format          check every tracked C++ file against .clang-format
 #   tools/lint.sh format --fix    reformat them in place

@@ -29,7 +29,7 @@ while the GPU drains the stream behind it; the two meet only when the CPU
 needs a value.
 
 **Mode.** `grad::set_device(Device::Metal)` switches the process, and
-`grad train|train-fast|bench|eval --device metal` (or `GRAD_DEVICE=metal`)
+`noni train|train-fast|bench|eval --device metal` (or `GRAD_DEVICE=metal`)
 does it before anything is allocated. The mode decides two things: new
 tensors come from the Metal allocator, and Variable ops, the fused module
 ops (attention, norms, embeddings, the logits projection) and the optimizer
@@ -78,7 +78,7 @@ no arithmetic. In Metal mode a fence that finds work pending costs the time
 to drain the stream; the stream counts these (`metal::stream_stats()`).
 Measured on the test models: **one per optimizer step** in the trainer (it
 reads the micro-batch losses and the gradient norm together after encoding
-AdamW; `MetalTrainingParity` asserts it), none inside a `grad bench` trial
+AdamW; `MetalTrainingParity` asserts it), none inside a `noni bench` trial
 (steps pipeline and the trial ends with one sync, as the PyTorch baseline
 does), and one per evaluation batch. Pointers returned by `raw()` stay valid
 for CPU use only until the tensor is next handed to the GPU; the
@@ -299,7 +299,7 @@ different on every run).
 
 ### Known failure found by soak and its fix
 
-What: `grad train data/shakespeare.txt small --device metal` turned NaN at
+What: `noni train data/shakespeare.txt small --device metal` turned NaN at
 step 2558, deterministically, where the CPU run stayed finite. With
 `GRAD_METAL_CHECK` the first non-finite value was the last block's GELU
 forward: input 10.4155 (finite), output NaN. Its only other input of 10 or
@@ -357,7 +357,7 @@ on a 1-minute load average below 2.5 and repeated if another heavy process
 appeared), 5 trials. Raw JSON: `benchmarks/results/2026-09-27-m3pro-metal/`.
 Each item states what was predicted before measuring, and what happened.
 
-1. **22M, `grad bench --device metal`.** Predicted above PyTorch MPS, 13-17k
+1. **22M, `noni bench --device metal`.** Predicted above PyTorch MPS, 13-17k
    tok/s. Measured **14,760 tok/s** (two rounds: 14,830 and 14,687), against
    6,380 for CPU mode and 9,464 for PyTorch MPS: 2.3x and 1.56x. Inside the
    predicted range.
@@ -368,7 +368,7 @@ Each item states what was predicted before measuring, and what happened.
    parity with PyTorch on shared MPS GEMMs; the rest of the step is cheaper
    here than there.
 3. **Syncs.** 0 per step inside a bench trial, as predicted. 935 dispatches
-   in 29 command buffers per 22M step. (Syncs per `grad train` step were not
+   in 29 command buffers per 22M step. (Syncs per `noni train` step were not
    counted separately; the trainer reads the losses and gradient norm once
    per step by design.)
 4. **Sweeps.** Throughput stayed within 3% (14,519 to 14,934 tok/s) across

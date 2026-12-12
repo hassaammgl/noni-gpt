@@ -1,4 +1,4 @@
-// grad presets: print the preset table, for people (a table) or for tools
+// noni presets: print the preset table, for people (a table) or for tools
 // (--json; benchmarks/check_presets.py compares it with the PyTorch
 // baseline's copy).
 

@@ -1,4 +1,4 @@
-// grad chat: interactive REPL. Type a prompt, watch the model continue it
+// noni chat: interactive REPL. Type a prompt, watch the model continue it
 // token by token. This is a base language model, not an instruction-tuned
 // assistant: it continues text in the style of its training corpus rather
 // than answering questions.
@@ -35,7 +35,7 @@ int run_chat(const Invocation& invocation) {
     add_tokenizer_option(cmd, tokenizer_flag, kInferenceTokenizerHelp);
     if (cmd.parse(invocation.args) == ParseResult::HelpShown) return 0;
 
-    std::cout << "\ngrad.cpp Chat\n" << std::endl;
+    std::cout << "\nnoni Chat\n" << std::endl;
     const auto [model, tokenizer] =
         load_for_inference(checkpoint, corpus, vocab, parse_tokenizer_flag(tokenizer_flag));
     TextGen generator(model, tokenizer.get());
