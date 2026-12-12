@@ -1,0 +1,28 @@
+services:
+  grad:
+    build:
+      context: .
+    image: grad-cpp:local
+    container_name: grad-cpp
+    # Starts on boot and after a crash; a finished run idles in the
+    # entrypoint instead of restarting from scratch.
+    restart: unless-stopped
+    working_dir: /app
+    # Run as the host user so runs/ and data/ stay writable without sudo.
+    # Override GRAD_UID/GRAD_GID if your UID is not 1000.
+    user: "${GRAD_UID:-1000}:${GRAD_GID:-1000}"
+    volumes:
+      - ./data:/app/data
+      - ./runs:/app/runs
+    environment:
+      HOME: /tmp
+      GRAD_OUT_DIR: /app/runs
+      GRAD_CORPUS: ${GRAD_CORPUS:-auto}
+      GRAD_PRESET: ${GRAD_PRESET:-small}
+      GRAD_TOKENIZER: ${GRAD_TOKENIZER:-cl100k}
+      GRAD_STEPS: ${GRAD_STEPS:-0}
+      GRAD_EXTRA_ARGS: ${GRAD_EXTRA_ARGS:-}
+      GRAD_IGNORE_DONE: ${GRAD_IGNORE_DONE:-0}
+    # SIGTERM gets the trainer's signal handler; give it time to write the
+    # resume pair at the next optimizer step.
+    stop_grace_period: 5m

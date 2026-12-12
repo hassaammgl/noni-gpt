@@ -1,0 +1,27 @@
+# Build artifacts and local state are not part of the image.
+build*/
+runs/
+.cache/
+.git/
+.github/
+docs/
+benchmarks/
+
+# Corpora and generated tokenizer/checkpoint files. data/shakespeare.txt is
+# copied into the image explicitly by the Dockerfile.
+data/tiktoken/
+data/tinystories*
+data/ts_slice*
+*.bin
+*.tok
+*.cache
+*_metrics.csv
+*_supervisor.log
+.*.lock/
+
+# Editor/OS noise
+.vscode/
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
